@@ -1,0 +1,57 @@
+
+# ==========================================
+# PYTHON
+# ==========================================
+__pycache__/
+*.py[cod]
+*.pyo
+
+# ==========================================
+# ENTORNOS VIRTUALES
+# ==========================================
+.venv/
+venv/
+env/
+
+# ==========================================
+# JUPYTER / GOOGLE COLAB
+# ==========================================
+.ipynb_checkpoints/
+
+# ==========================================
+# CREDENCIALES Y CONFIGURACION PRIVADA
+# ==========================================
+.env
+.env.*
+!.env.example
+credentials.json
+token.json
+
+# ==========================================
+# DATOS ORIGINALES E INTERMEDIOS
+# ==========================================
+data/raw/*
+!data/raw/.gitkeep
+
+data/interim/*
+!data/interim/.gitkeep
+
+# Los datos procesados se evaluaran antes de publicarlos.
+data/processed/*
+!data/processed/.gitkeep
+
+# ==========================================
+# MODELOS ENTRENADOS
+# ==========================================
+models/*
+!models/.gitkeep
+*.joblib
+*.pkl
+*.pickle
+
+# ==========================================
+# ARCHIVOS TEMPORALES
+# ==========================================
+*.log
+.DS_Store
+Thumbs.db
