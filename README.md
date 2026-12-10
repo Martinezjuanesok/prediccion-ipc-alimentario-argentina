@@ -1,21 +1,93 @@
-# Predicción del IPC de Alimentos y Bebidas no Alcohólicas en Argentina (Foco NEA)
+# 📊 Predicción del IPC de Alimentos y Bebidas en Argentina (Foco NEA)
 
-Sistema de Ciencia de Datos y Soporte a la Decisión (DSS) desarrollado para proyectar a 6 meses la variación mensual del Índice de Precios al Consumidor (División 01 — INDEC) en la región **Noreste (NEA)** y cuantificar reservas de cobertura presupuestaria mediante **Simulación de Montecarlo** aplicadas a licitaciones públicas en la provincia de Corrientes.
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Martinezjuanesok/prediccion-ipc-alimentario-argentina/blob/main/notebooks/00_notebook_maestro_ipc_nea.ipynb)
+![Python](https://img.shields.io/badge/Python-3.11+-3776AB?style=flat&logo=python&logoColor=white)
+![Scikit-Learn](https://img.shields.io/badge/Scikit--Learn-ML%20Pipeline-F7931E?style=flat&logo=scikitlearn&logoColor=white)
+![Pandas](https://img.shields.io/badge/Pandas-ETL%20%26%20EDA-150458?style=flat&logo=pandas&logoColor=white)
+![Fuente](https://img.shields.io/badge/Datos-API%20Oficial%20INDEC-0072CE?style=flat)
 
-## Arquitectura del Repositorio
+**Sistema de Ciencia de Datos y Soporte a la Decisión (DSS)** desarrollado para proyectar a 6 meses la variación mensual del Índice de Precios al Consumidor (**División 01 — Alimentos y bebidas no alcohólicas**) en la región **Noreste (NEA)** y cuantificar reservas de cobertura presupuestaria mediante **Simulación de Montecarlo** aplicadas a licitaciones públicas en la provincia de Corrientes.
 
-- `docs/bitacora/bitacora_desarrollo.md`: Registro cronológico por etapas.
-- `docs/informe_eda_etapa2.md`: Hallazgos exploratorios y análisis ACF/PACF.
-- `docs/informe_final_modelado_dss.md`: Resultados de modelos, Montecarlo y licitaciones.
-- `notebooks/00_notebook_maestro_ipc_nea.ipynb`: Notebook consolidado ejecutable de punta a punta.
-- `notebooks/01_extraccion_y_eda_ipc.ipynb`: Etapas 1 y 2 (API INDEC, limpieza y EDA regional).
-- `notebooks/02_ingenieria_features_y_modelos.ipynb`: Etapas 3 a 5 (Features, ML, Montecarlo y DSS).
-- `results/metrics/comparacion_modelos_test.csv`: Métricas finales en conjunto de prueba.
-- `results/tables/`: Tablas descriptivas, proyecciones y simulación presupuestaria.
-- `visualizations/`: Gráficos exportados en alta resolución (300 DPI).
+---
 
-## Resultados Clave
+## 🎯 Problema de Negocio y Alcance
 
-- **Cobertura de datos:** 235.683 registros extraídos de la API oficial del INDEC (Dic 2016 – Oct 2026) consolidados en 714 observaciones mensuales de la División 01 en 6 regiones.
-- **Modelo ganador:** `HistGradientBoostingRegressor (Optimizado)` con regularización L2, logrando un **MAE de 0,7124 pp** a nivel nacional y **0,6222 pp** específicamente en la región **Noreste (NEA)** sobre los 12 meses de evaluación fuera de muestra.
-- **Proyección semestral NEA (Nov 2026 – Abr 2027):** Inflación acumulada esperada de **21,09%** (Escenario Base P50), dentro de una banda del 80% de confianza entre **17,72% (P10)** y **24,61% (P90)**.
+En la gestión de compras públicas alimentarias (como las **Licitaciones Públicas N.º 13/26 y 14/26** del Ministerio de Desarrollo Social de Corrientes), presupuestar partidas a 3 y 6 meses sin modelar la inercia inflacionaria ni la estacionalidad regional expone los pliegos a desfasajes de precios o licitaciones desiertas.
+
+Este proyecto resuelve el problema integrando ingeniería de datos, series temporales supervisadas y simulación estocástica:
+
+* **Cobertura histórica:** **235.683 registros** extraídos mediante consumo paginado de la API oficial del INDEC (`Dic 2016 – Oct 2026`), consolidados en **714 observaciones mensuales** en las 6 regiones estadísticas del país.
+* **Prevención estricta de *data leakage*:** Partición cronológica reservando los últimos 12 meses (`Nov 2025 – Oct 2026`) como conjunto de prueba a ciegas, validación cruzada temporal (`TimeSeriesSplit`) y escalado encapsulado dentro de `Pipeline`.
+* **Gestión de incertidumbre:** Proyección recursiva a 6 meses (`Nov 2026 – Abr 2027`) combinada con **2.000 trayectorias de Simulación de Montecarlo** calibradas con el error residual real fuera de muestra ($\sigma = 0,9154\text{ pp}$).
+
+---
+
+## 📈 Resultados del Modelado y Auditoría en el NEA
+
+Tras evaluar cuatro arquitecturas (`Ridge Regression`, `Random Forest`, `Gradient Boosting` e `HistGradientBoosting`) contra dos líneas base de series temporales, **`HistGradientBoostingRegressor (Optimizado)`** con regularización $L_2$ obtuvo el mejor desempeño en el conjunto de prueba reservado:
+
+| Modelo / Línea Base | MAE Nacional (pp) | RMSE Nacional (pp) | $R^2$ | MAE Específico NEA (pp) |
+| :--- | :---: | :---: | :---: | :---: |
+| **HistGradientBoosting (Optimizado)** | **0,7124** | **0,9717** | **0,1987** | **0,6222** |
+| Baseline 1: Persistencia (`lag_1`) | 0,7603 | 1,0249 | 0,1084 | — |
+| Baseline 2: Promedio Móvil 3m | 0,8594 | 1,1279 | -0,0797 | — |
+| Ridge Regression (Optimizado) | 0,9567 | 1,1993 | -0,2208 | — |
+
+<p align="center">
+  <img src="visualizations/04_auditoria_test_e_importancia_hgb.png" alt="Auditoría en Test e Importancia de Variables" width="95%">
+</p>
+
+> **Hallazgo clave:** El análisis por *Permutation Importance* confirma que la señal macroeconómica nacional rezagada (`media_nacional_lag_1`) y la estacionalidad cíclica (`mes_cos`, `mes_sin`) son los principales impulsores predictivos en el NEA.
+
+---
+
+## 🔮 Proyección Semestral y Simulador Presupuestario (NEA)
+
+La proyección recursiva para el semestre **Noviembre 2026 – Abril 2027** estima una inflación acumulada esperada de **21,09% (Escenario Base P50)**, dentro de una banda del 80% de confianza entre **17,72% (Optimista P10)** y **24,61% (Cobertura P90)**.
+
+<p align="center">
+  <img src="visualizations/05_pronostico_montecarlo_6m_nea.png" alt="Pronóstico a 6 Meses con Simulación de Montecarlo" width="95%">
+</p>
+
+### Aplicación a Licitaciones Públicas (Cobertura Recomendada P90)
+
+Para garantizar un **90% de cobertura estadística** frente a desvíos inflacionarios al alza durante la ejecución contractual:
+
+| Licitación de Referencia | Presupuesto Base | Horizonte | Escenario Base (P50) | Techo Cobertura (P90) | Reserva Adicional Sugerida |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **Licitación Pública N.º 13/26** *(Módulos Alimentarios)* | $ 150.000.000 | 3 Meses *(Ene 2027)* | $ 163.874.326 | **$ 167.243.586** | **+$ 17.243.586** |
+| **Licitación Pública N.º 13/26** *(Módulos Alimentarios)* | $ 150.000.000 | 6 Meses *(Abr 2027)* | $ 181.639.443 | **$ 186.908.366** | **+$ 36.908.366** |
+| **Licitación Pública N.º 14/26** *(Insumos Comedores)* | $ 220.000.000 | 3 Meses *(Ene 2027)* | $ 240.349.012 | **$ 245.290.593** | **+$ 25.290.593** |
+| **Licitación Pública N.º 14/26** *(Insumos Comedores)* | $ 220.000.000 | 6 Meses *(Abr 2027)* | $ 266.404.516 | **$ 274.132.270** | **+$ 54.132.270** |
+
+---
+
+## 🗂️ Arquitectura del Repositorio
+
+    prediccion-ipc-alimentario-argentina/
+    ├── docs/
+    │   ├── bitacora/bitacora_desarrollo.md       # Registro cronológico por etapas (Jornadas 1–30)
+    │   ├── informe_eda_etapa2.md                 # Hallazgos exploratorios, asimetría y ACF/PACF
+    │   └── informe_final_modelado_dss.md         # Resultados de modelos, Montecarlo y licitaciones
+    ├── notebooks/
+    │   ├── 00_notebook_maestro_ipc_nea.ipynb     # Notebook consolidado ejecutable de punta a punta
+    │   ├── 01_extraccion_y_eda_ipc.ipynb         # Etapas 1–2: API INDEC, limpieza y EDA regional
+    │   └── 02_ingenieria_features_y_modelos.ipynb # Etapas 3–5: Features, ML, Montecarlo y DSS
+    ├── results/
+    │   ├── metrics/comparacion_modelos_test.csv  # Métricas finales en conjunto de prueba
+    │   └── tables/                               # Tablas descriptivas, proyecciones y simulación
+    └── visualizations/                           # Gráficos exportados en alta resolución (300 DPI)
+
+---
+
+## 🛠️ Stack Tecnológico y Reproducibilidad
+
+* **Lenguaje y manipulación de datos:** `Python 3.11+`, `Pandas`, `NumPy`, `Requests`
+* **Estadística y Machine Learning:** `Scikit-Learn` (`Pipeline`, `ColumnTransformer`, `TimeSeriesSplit`, `GridSearchCV`, `HistGradientBoostingRegressor`, `Ridge`, `RandomForestRegressor`), `Statsmodels` (`ACF/PACF`), `Joblib`
+* **Visualización:** `Matplotlib`, `Seaborn`
+
+Para explorar el proyecto completo sin configuración local, hacé clic en el botón **Open in Colab** al inicio de este documento o consultá los informes detallados en [`docs/informe_final_modelado_dss.md`](docs/informe_final_modelado_dss.md).
+
+---
+
+**Autor:** Juan Esteban Martínez — Proyecto Final Integrador · *Diplomatura en Ciencia de Datos con R y Python*
