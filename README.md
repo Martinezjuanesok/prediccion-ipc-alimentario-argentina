@@ -1,126 +1,21 @@
-# Predicción de Inflación Alimentaria en Argentina mediante Machine Learning
+# Predicción del IPC de Alimentos y Bebidas no Alcohólicas en Argentina (Foco NEA)
 
-![Status](https://img.shields.io/badge/estado-en%20desarrollo-blue)
-![Python](https://img.shields.io/badge/Python-3.x-blue)
-![Scikit-learn](https://img.shields.io/badge/Scikit--learn-Machine%20Learning-orange)
-![Datos](https://img.shields.io/badge/Datos-INDEC-green)
+Sistema de Ciencia de Datos y Soporte a la Decisión (DSS) desarrollado para proyectar a 6 meses la variación mensual del Índice de Precios al Consumidor (División 01 — INDEC) en la región **Noreste (NEA)** y cuantificar reservas de cobertura presupuestaria mediante **Simulación de Montecarlo** aplicadas a licitaciones públicas en la provincia de Corrientes.
 
-## Descripción
+## Arquitectura del Repositorio
 
-Proyecto académico de Ciencia de Datos y Machine Learning orientado al desarrollo de un sistema predictivo capaz de estimar la evolución mensual de los precios de alimentos en las seis regiones estadísticas de Argentina.
+- `docs/bitacora/bitacora_desarrollo.md`: Registro cronológico por etapas.
+- `docs/informe_eda_etapa2.md`: Hallazgos exploratorios y análisis ACF/PACF.
+- `docs/informe_final_modelado_dss.md`: Resultados de modelos, Montecarlo y licitaciones.
+- `notebooks/00_notebook_maestro_ipc_nea.ipynb`: Notebook consolidado ejecutable de punta a punta.
+- `notebooks/01_extraccion_y_eda_ipc.ipynb`: Etapas 1 y 2 (API INDEC, limpieza y EDA regional).
+- `notebooks/02_ingenieria_features_y_modelos.ipynb`: Etapas 3 a 5 (Features, ML, Montecarlo y DSS).
+- `results/metrics/comparacion_modelos_test.csv`: Métricas finales en conjunto de prueba.
+- `results/tables/`: Tablas descriptivas, proyecciones y simulación presupuestaria.
+- `visualizations/`: Gráficos exportados en alta resolución (300 DPI).
 
-El proyecto utiliza información histórica del Índice de Precios al Consumidor (IPC), publicada por el Instituto Nacional de Estadística y Censos (INDEC).
+## Resultados Clave
 
-La región Noreste (NEA) tendrá especial atención durante el análisis.
-
-## Problema organizacional
-
-Los organismos gubernamentales que administran programas de asistencia alimentaria necesitan planificar los recursos económicos destinados a la adquisición de alimentos.
-
-La variación de los precios genera incertidumbre sobre los recursos necesarios para sostener estas prestaciones durante períodos futuros.
-
-Se propone desarrollar una herramienta de apoyo a la planificación presupuestaria mediante técnicas de aprendizaje automático.
-
-Como antecedente organizacional se identifica una contratación pública del Ministerio de Desarrollo Social de Corrientes, correspondiente a la Licitación Pública N.º 14/26, cuyo objeto es la adquisición de un millón de módulos alimentarios.
-
-El presupuesto oficial informado para dicha contratación asciende a $24.090.000.000.
-
-Esta información se utiliza como evidencia documental del contexto organizacional, no como registro de gasto ejecutado ni como dato de entrenamiento del modelo.
-
-## Objetivo general
-
-Desarrollar un sistema predictivo basado en técnicas de Machine Learning que permita estimar la evolución mensual de los precios de alimentos en las seis regiones estadísticas de Argentina, con especial atención a la región Noreste, para generar información que contribuya a la planificación presupuestaria de organismos públicos.
-
-## Alcance del proyecto
-
-- Fuente estadística principal: INDEC.
-- Categoría: Alimentos y bebidas no alcohólicas.
-- Cobertura: seis regiones estadísticas argentinas.
-- Región prioritaria: Noreste (NEA).
-- Frecuencia: mensual.
-- Variable objetivo: variación porcentual mensual del IPC alimentario.
-- Horizonte de predicción: seis meses.
-- Entorno de desarrollo: Google Colab.
-- Lenguaje: Python.
-
-## Metodología
-
-El proyecto contempla las siguientes etapas:
-
-1. Obtención y comprensión de datos.
-2. Limpieza y preprocesamiento.
-3. Análisis exploratorio de datos (EDA).
-4. Ingeniería de características temporales.
-5. Construcción de pipelines con Scikit-learn.
-6. Entrenamiento y comparación de modelos.
-7. Optimización de hiperparámetros.
-8. Evaluación mediante validación temporal.
-9. Selección del mejor modelo.
-10. Estimación de incertidumbre.
-11. Pronósticos de seis meses.
-12. Simulación de planificación presupuestaria.
-13. Visualización y documentación de resultados.
-
-## Modelos propuestos
-
-- Ridge Regression.
-- Random Forest Regressor.
-- Gradient Boosting Regressor.
-- HistGradientBoosting Regressor.
-
-También se utilizarán modelos de referencia basados en valores históricos para evaluar la mejora predictiva.
-
-## Tecnologías
-
-- Python
-- Pandas
-- NumPy
-- Matplotlib
-- Seaborn
-- Scikit-learn
-- SciPy
-- Joblib
-- Google Colab
-- Git y GitHub
-
-## Estructura del repositorio
-
-- `docs/` — Documentación del proyecto
-- `data/` — Datos originales y procesados
-- `notebooks/` — Notebooks de Google Colab
-- `src/` — Código Python reutilizable
-- `models/` — Modelos entrenados
-- `results/` — Métricas y pronósticos
-- `visualizations/` — Gráficos
-- `references/` — Fuentes oficiales y licitaciones
-- `presentation/` — Presentación y defensa
-
-## Valorización organizacional
-
-Se desarrollará un simulador presupuestario que permitirá estimar la evolución del costo de una canasta alimentaria de composición constante a partir de los pronósticos obtenidos.
-
-Se comparará la precisión presupuestaria del modelo seleccionado con métodos tradicionales mediante simulaciones retrospectivas.
-
-Los escenarios monetarios que no provengan de información institucional verificable serán identificados como hipotéticos.
-
-## Limitaciones
-
-El IPC representa la evolución de los precios al consumidor y no necesariamente los precios efectivos de adquisición de los organismos públicos.
-
-El sistema será un prototipo académico de apoyo a la planificación, no una herramienta implementada oficialmente en una institución.
-
-## Fuentes de información
-
-- [INDEC - Índice de Precios al Consumidor](https://www.indec.gob.ar/indec/web/Nivel4-Tema-3-5-31-0)
-- [Portal de Transparencia de Corrientes](https://transparencia.corrientes.gob.ar/)
-- [Datos Abiertos de Corrientes](https://datos.ciudaddecorrientes.gov.ar/)
-
-## Estado del proyecto
-
-Actualmente en etapa de definición, documentación y preparación de datos.
-
-Los resultados, métricas y pronósticos se incorporarán a medida que avance el desarrollo.
-
----
-
-Proyecto desarrollado con fines académicos y de portfolio profesional.
+- **Cobertura de datos:** 235.683 registros extraídos de la API oficial del INDEC (Dic 2016 – Oct 2026) consolidados en 714 observaciones mensuales de la División 01 en 6 regiones.
+- **Modelo ganador:** `HistGradientBoostingRegressor (Optimizado)` con regularización L2, logrando un **MAE de 0,7124 pp** a nivel nacional y **0,6222 pp** específicamente en la región **Noreste (NEA)** sobre los 12 meses de evaluación fuera de muestra.
+- **Proyección semestral NEA (Nov 2026 – Abr 2027):** Inflación acumulada esperada de **21,09%** (Escenario Base P50), dentro de una banda del 80% de confianza entre **17,72% (P10)** y **24,61% (P90)**.
