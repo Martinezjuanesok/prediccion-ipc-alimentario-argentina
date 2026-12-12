@@ -17,9 +17,9 @@ En la gestión de compras públicas alimentarias (como las **Licitaciones Públi
 
 Este proyecto resuelve el problema integrando ingeniería de datos, series temporales supervisadas y simulación estocástica:
 
-* **Cobertura histórica:** **235.683 registros** extraídos mediante consumo paginado de la API oficial del INDEC (`Dic 2016 – Oct 2026`), consolidados en **714 observaciones mensuales** en las 6 regiones estadísticas del país.
-- **Prevención de *data leakage* en evaluación y preprocesamiento:** Partición cronológica estricta por fecha completa reservando los últimos 12 meses (`Nov 2025 – Oct 2026`) como conjunto de prueba a ciegas (*holdout*), escalado encapsulado dentro de `Pipeline` y búsqueda de hiperparámetros mediante validación cruzada temporal (`TimeSeriesSplit`).
-* **Gestión de incertidumbre:** Proyección recursiva a 6 meses (`Nov 2026 – Abr 2027`) combinada con **2.000 trayectorias de Simulación de Montecarlo** calibradas con el error residual real fuera de muestra ($\sigma = 0,9154\text{ pp}$).
+- **Cobertura histórica:** **235.683 registros** extraídos mediante consumo paginado de la API oficial del INDEC (`Dic 2016 – Oct 2026`), consolidados en **714 observaciones mensuales** en las 6 regiones estadísticas del país.
+- **Evaluación temporal controlada (*holdout out-of-time*):** Partición cronológica estricta por mes calendario completo reservando los últimos 12 meses (`Nov 2025 – Oct 2026`) como conjunto de prueba a ciegas sin fuga temporal, escalado encapsulado dentro de `Pipeline` y búsqueda de hiperparámetros mediante `TimeSeriesSplit` sobre el panel multirregional (con las consideraciones metodológicas detalladas en *Supuestos y Limitaciones Metodológicas*).
+- **Gestión de incertidumbre:** Proyección recursiva a 6 meses (`Nov 2026 – Abr 2027`) combinada con **2.000 trayectorias de Simulación de Montecarlo** calibradas con el error residual real fuera de muestra ($\sigma = 0,9154\text{ pp}$).
 
 ---
 
@@ -53,6 +53,8 @@ La proyección recursiva para el semestre **Noviembre 2026 – Abril 2027** esti
 ### Aplicación a Licitaciones Públicas (Cobertura Recomendada P90)
 
 Para garantizar un **90% de cobertura estadística** frente a desvíos inflacionarios al alza durante la ejecución contractual:
+
+> *Nota: Los montos base ($150 M y $220 M) modelan tramos operativos ilustrativos de ejecución parcial (sobre un presupuesto marco total de $24.090 millones consignado en el inventario de la Lic. 14/26).*
 
 | Licitación de Referencia | Presupuesto Base | Horizonte | Escenario Base (P50) | Techo Cobertura (P90) | Reserva Adicional Sugerida |
 | :--- | :---: | :---: | :---: | :---: | :---: |
@@ -88,16 +90,21 @@ Para garantizar un **90% de cobertura estadística** frente a desvíos inflacion
 * **Visualización:** `Matplotlib`, `Seaborn`
 ## Cómo Ejecutar el Proyecto
 
-- **Requisitos previos (API Key gratuita):** Debido a que la extracción histórica completa supera los 100 MB, los datos crudos no se versionan en `data/raw/`. Antes de ejecutar, obtené tu API Key gratuita en el portal oficial de la API y cargala en el panel **Secretos** de Google Colab (ícono de llave a la izquierda) con el nombre `INDEC_API_TOKEN`, activando el acceso para el notebook.
-- **Vía Notebook Maestro (Recomendado — 1 clic en Google Colab):** Al abrir el notebook maestro en Colab, el entorno detecta automáticamente la carpeta del proyecto en Google Drive (o crea el directorio de trabajo local en `/content/`), descarga la serie histórica mediante `INDEC_API_TOKEN` y ejecuta de punta a punta el ETL, EDA, modelado, simulación de Montecarlo y exportación de resultados.
-- **Vía Notebooks Modulares (`01` → `02`):** Si se ejecutan los notebooks por separado en un entorno limpio, configurá `INDEC_API_TOKEN` y corré primero el **Notebook 01 (ETL y EDA)** para descargar los datos y generar el archivo intermedio `data/interim/ipc_alimentos_eda_validado.csv` que consume el **Notebook 02 (Modelado y Montecarlo)**.
+- **Requisitos previos (Acceso privado y API Key):**
+  - **Permisos en GitHub:** Al tratarse de un repositorio **privado**, debés contar con permisos de lectura/colaboración e iniciar sesión con tu cuenta autorizada en GitHub antes de abrir los enlaces *Open in Colab*.
+  - **Credencial `INDEC_API_TOKEN`:** Debido a que la extracción histórica completa supera los 100 MB, los datos crudos no se versionan en `data/raw/`. Obtené tu API Key gratuita en el portal oficial de la API y cargala en el panel **Secretos** de Google Colab (ícono de llave a la izquierda) con el nombre `INDEC_API_TOKEN`, activando el acceso para el notebook *(si ya tenés los datos crudos guardados en tu carpeta de Google Drive, el notebook maestro permite omitir el token)*.
+- **Vía Notebook Maestro (Recomendado — 1 clic en Google Colab):** Al abrir el notebook maestro en Colab, el entorno detecta automáticamente la carpeta del proyecto en Google Drive (`MyDrive/prediccion-ipc-alimentario-argentina`) o crea un directorio temporal en `/content/`, descarga la serie histórica mediante `INDEC_API_TOKEN` y ejecuta de punta a punta el ETL, EDA, modelado, simulación de Montecarlo y exportación de resultados. **Persistencia:** si se ejecuta sin montar Google Drive (usando `/content/`), los `.csv`, modelos `.joblib` y gráficos `.png` generados son efímeros y se pierden al cerrar la sesión; para conservarlos, montá Drive con la carpeta del proyecto o descargalos manualmente antes de desconectar.
+- **Vía Notebooks Modulares (`01` → `02`):** Ambos notebooks esperan encontrar el proyecto en Google Drive. Primero descargá o cloná este repositorio y subí la carpeta raíz a la ruta exacta `MyDrive/prediccion-ipc-alimentario-argentina`. Luego, configurá `INDEC_API_TOKEN` en Secretos de Colab y corré completo el **Notebook 01 (ETL y EDA)** para descargar los datos y generar el archivo intermedio `data/interim/ipc_alimentos_eda_validado.csv` que consume el **Notebook 02 (Modelado y Montecarlo)**.
+
 ## Supuestos y Limitaciones Metodológicas
 
-Para garantizar la transparencia técnica y orientar la evolución del sistema hacia un entorno productivo, se documentan los siguientes supuestos de diseño:
+Para garantizar la transparencia técnica y orientar la evolución del sistema hacia un entorno productivo, se documentan los siguientes supuestos y limitaciones de diseño:
 
-* **Validación cruzada en estructura de panel (Fecha × Regiones):** La evaluación final fuera de muestra (*holdout test*, donde `HistGradientBoosting` obtuvo un **MAE nacional de 0,7124 pp** y un **MAE específico de 0,6222 pp en el NEA**) se ejecutó mediante un corte cronológico estricto por fecha completa, garantizando ausencia de fuga temporal (*data leakage*). Para la búsqueda interna de hiperparámetros se empleó `TimeSeriesSplit` estándar sobre el panel multirregional; como mejora planificada para la versión 2.0, se implementarán particiones temporales agrupadas por fecha única para evitar correlación contemporánea entre regiones durante el ajuste de parámetros.
-* **Calibración paramétrica de la incertidumbre (Montecarlo):** Las 2.000 trayectorias estocásticas asumen choques gaussianos independientes calibrados sobre el *pool* nacional de residuos con el objetivo de maximizar el tamaño muestral en la estimación de la varianza. En futuras iteraciones se incorporará *bootstrap* empírico no paramétrico calibrado exclusivamente sobre los residuos históricos de la región NEA, acompañado de *backtesting* formal de cobertura sobre los intervalos **P10–P90**.
-* **Dinámica autorregresiva sin variables exógenas adelantadas:** El modelo captura la inercia inflacionaria, la estacionalidad y la volatilidad reciente de la serie oficial del INDEC, por lo que no anticipa *shocks* discretos exógenos (como saltos cambiarios abruptos o cambios regulatorios de tarifas) hasta que impactan en los registros mensuales.
+- **Validación cruzada en estructura de panel (Fecha × Regiones):** La evaluación final fuera de muestra (*holdout test*, donde `HistGradientBoosting` obtuvo un **MAE nacional de 0,7124 pp** y un **MAE específico de 0,6222 pp en el NEA**) se ejecutó mediante un corte cronológico estricto por mes calendario completo, garantizando ausencia de fuga temporal (*data leakage*) en las métricas de prueba. En cambio, para la búsqueda interna de hiperparámetros se empleó `TimeSeriesSplit` estándar sobre el panel apilado, lo que puede repartir observaciones de un mismo mes entre entrenamiento y validación en distintas regiones; como mejora planificada para la versión 2.0, se implementarán particiones temporales agrupadas por fecha única para evitar correlación contemporánea durante el ajuste de parámetros.
+- **Calibración paramétrica de la incertidumbre (Montecarlo):** Las 2.000 trayectorias estocásticas asumen choques gaussianos independientes calibrados sobre el *pool* nacional de residuos con el objetivo de maximizar el tamaño muestral en la estimación de la varianza. En futuras iteraciones se incorporará *bootstrap* empírico no paramétrico calibrado exclusivamente sobre los residuos históricos de la región NEA, acompañado de *backtesting* formal de cobertura sobre los intervalos **P10–P90**.
+- **Dinámica autorregresiva sin variables exógenas adelantadas:** El modelo captura la inercia inflacionaria, la estacionalidad y la volatilidad reciente de la serie oficial del INDEC, por lo que no anticipa *shocks* discretos exógenos (como saltos cambiarios abruptos o cambios regulatorios de tarifas) hasta que impactan en los registros mensuales.
+- **Alcance presupuestario del simulador de licitaciones:** Los montos base modelados en el sistema de soporte a decisiones (**$150 M** para la Licitación 13/26 y **$220 M** para la Licitación 14/26) representan **tramos operativos ilustrativos de ejecución parcial** a 3 y 6 meses, y no el presupuesto marco completo de los expedientes (como los $24.090 millones consignados en el inventario de la Lic. 14/26).
+
 ---
 
 **Autor:** Juan Esteban Martínez — Proyecto Final Integrador · *Diplomatura en Ciencia de Datos con R y Python*
