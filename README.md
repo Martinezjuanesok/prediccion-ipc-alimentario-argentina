@@ -18,7 +18,7 @@ En la gestión de compras públicas alimentarias (como las **Licitaciones Públi
 Este proyecto resuelve el problema integrando ingeniería de datos, series temporales supervisadas y simulación estocástica:
 
 * **Cobertura histórica:** **235.683 registros** extraídos mediante consumo paginado de la API oficial del INDEC (`Dic 2016 – Oct 2026`), consolidados en **714 observaciones mensuales** en las 6 regiones estadísticas del país.
-* **Prevención estricta de *data leakage*:** Partición cronológica reservando los últimos 12 meses (`Nov 2025 – Oct 2026`) como conjunto de prueba a ciegas, validación cruzada temporal (`TimeSeriesSplit`) y escalado encapsulado dentro de `Pipeline`.
+- **Prevención de *data leakage* en evaluación y preprocesamiento:** Partición cronológica estricta por fecha completa reservando los últimos 12 meses (`Nov 2025 – Oct 2026`) como conjunto de prueba a ciegas (*holdout*), escalado encapsulado dentro de `Pipeline` y búsqueda de hiperparámetros mediante validación cruzada temporal (`TimeSeriesSplit`).
 * **Gestión de incertidumbre:** Proyección recursiva a 6 meses (`Nov 2026 – Abr 2027`) combinada con **2.000 trayectorias de Simulación de Montecarlo** calibradas con el error residual real fuera de muestra ($\sigma = 0,9154\text{ pp}$).
 
 ---
@@ -86,8 +86,11 @@ Para garantizar un **90% de cobertura estadística** frente a desvíos inflacion
 * **Lenguaje y manipulación de datos:** `Python 3.11+`, `Pandas`, `NumPy`, `Requests`
 * **Estadística y Machine Learning:** `Scikit-Learn` (`Pipeline`, `ColumnTransformer`, `TimeSeriesSplit`, `GridSearchCV`, `HistGradientBoostingRegressor`, `Ridge`, `RandomForestRegressor`), `Statsmodels` (`ACF/PACF`), `Joblib`
 * **Visualización:** `Matplotlib`, `Seaborn`
+## Cómo Ejecutar el Proyecto
 
-Para explorar el proyecto completo sin configuración local, hacé clic en el botón **Open in Colab** al inicio de este documento o consultá los informes detallados en [`docs/informe_final_modelado_dss.md`](docs/informe_final_modelado_dss.md).
+* **Vía Notebook Maestro (Recomendado — 1 clic en Google Colab):** Al abrir el notebook maestro en Colab, el entorno detecta automáticamente si existe la carpeta en Google Drive o clona este repositorio público utilizando los datasets ya versionados en `data/raw/` (no requiere configurar `INDEC_API_TOKEN` para reproducir el análisis y el modelado).
+* **Vía Notebooks Modulares (`01` → `02`):** Si se ejecutan los notebooks por separado en una copia limpia, debe correr primero el **Notebook 01 (ETL y EDA)** para generar el archivo intermedio `data/interim/ipc_alimentos_eda_validado.csv` que consume el **Notebook 02 (Modelado y Montecarlo)**.
+
 ## Supuestos y Limitaciones Metodológicas
 
 Para garantizar la transparencia técnica y orientar la evolución del sistema hacia un entorno productivo, se documentan los siguientes supuestos de diseño:
