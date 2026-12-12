@@ -4,6 +4,7 @@
 ![Python](https://img.shields.io/badge/Python-3.11+-3776AB?style=flat&logo=python&logoColor=white)
 ![Scikit-Learn](https://img.shields.io/badge/Scikit--Learn-ML%20Pipeline-F7931E?style=flat&logo=scikitlearn&logoColor=white)
 ![Pandas](https://img.shields.io/badge/Pandas-ETL%20%26%20EDA-150458?style=flat&logo=pandas&logoColor=white)
+![Power BI](https://img.shields.io/badge/Power_BI-F2C811?style=for-the-badge&logo=powerbi&logoColor=black)
 ![Fuente](https://img.shields.io/badge/Datos-API%20Oficial%20INDEC-0072CE?style=flat)
 
 **Sistema de Ciencia de Datos y Soporte a la Decisión (DSS)** desarrollado para proyectar a 6 meses la variación mensual del Índice de Precios al Consumidor (**División 01 — Alimentos y bebidas no alcohólicas**) en la región **Noreste (NEA)** y cuantificar reservas de cobertura presupuestaria mediante **Simulación de Montecarlo** aplicadas a licitaciones públicas en la provincia de Corrientes.
@@ -87,7 +88,13 @@ Para garantizar un **90% de cobertura estadística** frente a desvíos inflacion
 * **Visualización:** `Matplotlib`, `Seaborn`
 
 Para explorar el proyecto completo sin configuración local, hacé clic en el botón **Open in Colab** al inicio de este documento o consultá los informes detallados en [`docs/informe_final_modelado_dss.md`](docs/informe_final_modelado_dss.md).
+## Supuestos y Limitaciones Metodológicas
 
+Para garantizar la transparencia técnica y orientar la evolución del sistema hacia un entorno productivo, se documentan los siguientes supuestos de diseño:
+
+* **Validación cruzada en estructura de panel (Fecha × Regiones):** La evaluación final fuera de muestra (*holdout test*, donde `HistGradientBoosting` obtuvo un **MAE de 0,71 pp** en el NEA) se ejecutó mediante un corte cronológico estricto por fecha completa, garantizando ausencia de fuga temporal (*data leakage*). Para la búsqueda interna de hiperparámetros se empleó `TimeSeriesSplit` estándar sobre el panel multirregional; como mejora planificada para la versión 2.0, se implementarán particiones temporales agrupadas por fecha única para evitar correlación contemporánea entre regiones durante el ajuste de parámetros.
+* **Calibración paramétrica de la incertidumbre (Montecarlo):** Las 2.000 trayectorias estocásticas asumen choques gaussianos independientes calibrados sobre el *pool* nacional de residuos con el objetivo de maximizar el tamaño muestral en la estimación de la varianza. En futuras iteraciones se incorporará *bootstrap* empírico no paramétrico calibrado exclusivamente sobre los residuos históricos de la región NEA, acompañado de *backtesting* formal de cobertura sobre los intervalos **P10–P90**.
+* **Dinámica autorregresiva sin variables exógenas adelantadas:** El modelo captura la inercia inflacionaria, la estacionalidad y la volatilidad reciente de la serie oficial del INDEC, por lo que no anticipa *shocks* discretos exógenos (como saltos cambiarios abruptos o cambios regulatorios de tarifas) hasta que impactan en los registros mensuales.
 ---
 
 **Autor:** Juan Esteban Martínez — Proyecto Final Integrador · *Diplomatura en Ciencia de Datos con R y Python*
