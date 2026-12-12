@@ -4,7 +4,7 @@
 ![Python](https://img.shields.io/badge/Python-3.11+-3776AB?style=flat&logo=python&logoColor=white)
 ![Scikit-Learn](https://img.shields.io/badge/Scikit--Learn-ML%20Pipeline-F7931E?style=flat&logo=scikitlearn&logoColor=white)
 ![Pandas](https://img.shields.io/badge/Pandas-ETL%20%26%20EDA-150458?style=flat&logo=pandas&logoColor=white)
-![Power BI](https://img.shields.io/badge/Power_BI-F2C811?style=for-the-badge&logo=powerbi&logoColor=black)
+![Power BI](https://img.shields.io/badge/Power_BI-F2C811?style=flat&logo=powerbi&logoColor=black)
 ![Fuente](https://img.shields.io/badge/Datos-API%20Oficial%20INDEC-0072CE?style=flat)
 
 **Sistema de Ciencia de Datos y Soporte a la Decisión (DSS)** desarrollado para proyectar a 6 meses la variación mensual del Índice de Precios al Consumidor (**División 01 — Alimentos y bebidas no alcohólicas**) en la región **Noreste (NEA)** y cuantificar reservas de cobertura presupuestaria mediante **Simulación de Montecarlo** aplicadas a licitaciones públicas en la provincia de Corrientes.
