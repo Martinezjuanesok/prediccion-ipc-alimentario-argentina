@@ -18,7 +18,7 @@ En la gestión de compras públicas alimentarias (como las **Licitaciones Públi
 Este proyecto resuelve el problema integrando ingeniería de datos, series temporales supervisadas y simulación estocástica:
 
 - **Cobertura histórica:** **235.683 registros** extraídos mediante consumo paginado de la API oficial del INDEC (`Dic 2016 – Oct 2026`), consolidados en **714 observaciones mensuales** en las 6 regiones estadísticas del país.
-- **Evaluación temporal controlada (*holdout out-of-time*):** Partición cronológica estricta por mes calendario completo reservando los últimos 12 meses (`Nov 2025 – Oct 2026`) como conjunto de prueba a ciegas sin fuga temporal, escalado encapsulado dentro de `Pipeline` y búsqueda de hiperparámetros mediante `TimeSeriesSplit` sobre el panel multirregional (con las consideraciones metodológicas detalladas en *Supuestos y Limitaciones Metodológicas*).
+- **Evaluación temporal controlada (*holdout out-of-time*):** Partición cronológica estricta por mes calendario completo reservando los últimos 12 meses (`Nov 2025 – Oct 2026`) bajo un esquema *rolling one-step-ahead* —cada mes se predice a un paso utilizando los rezagos reales observados hasta el mes anterior, sin proyección recursiva fuera de muestra—, con escalado encapsulado dentro de `Pipeline` y ajuste de hiperparámetros mediante `TimeSeriesSplit` sobre el panel multirregional (ver alcance en *Supuestos y Limitaciones Metodológicas*).
 - **Gestión de incertidumbre:** Proyección recursiva a 6 meses (`Nov 2026 – Abr 2027`) combinada con **2.000 trayectorias de Simulación de Montecarlo** calibradas con el error residual real fuera de muestra ($\sigma = 0,9154\text{ pp}$).
 
 ---
@@ -50,9 +50,9 @@ La proyección recursiva para el semestre **Noviembre 2026 – Abril 2027** esti
   <img src="visualizations/05_pronostico_montecarlo_6m_nea.png" alt="Pronóstico a 6 Meses con Simulación de Montecarlo" width="95%">
 </p>
 
-### Aplicación a Licitaciones Públicas (Cobertura Recomendada P90)
+### Aplicación a Licitaciones Públicas (Escenario de Cobertura P90)
 
-Para garantizar un **90% de cobertura estadística** frente a desvíos inflacionarios al alza durante la ejecución contractual:
+Para dimensionar reservas presupuestarias en el **percentil 90 (P90)** frente a desvíos inflacionarios al alza durante la ejecución contractual (bajo el supuesto paramétrico de choques gaussianos independientes calibrados sobre los residuos del modelo):
 
 > *Nota: Los montos base ($150 M y $220 M) modelan tramos operativos ilustrativos de ejecución parcial (sobre un presupuesto marco total de $24.090 millones consignado en el inventario de la Lic. 14/26).*
 
