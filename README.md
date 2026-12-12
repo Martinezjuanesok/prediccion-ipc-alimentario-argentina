@@ -88,9 +88,9 @@ Para garantizar un **90% de cobertura estadística** frente a desvíos inflacion
 * **Visualización:** `Matplotlib`, `Seaborn`
 ## Cómo Ejecutar el Proyecto
 
-* **Vía Notebook Maestro (Recomendado — 1 clic en Google Colab):** Al abrir el notebook maestro en Colab, el entorno detecta automáticamente si existe la carpeta en Google Drive o clona este repositorio público utilizando los datasets ya versionados en `data/raw/` (no requiere configurar `INDEC_API_TOKEN` para reproducir el análisis y el modelado).
-* **Vía Notebooks Modulares (`01` → `02`):** Si se ejecutan los notebooks por separado en una copia limpia, debe correr primero el **Notebook 01 (ETL y EDA)** para generar el archivo intermedio `data/interim/ipc_alimentos_eda_validado.csv` que consume el **Notebook 02 (Modelado y Montecarlo)**.
-
+- **Requisitos previos (API Key gratuita):** Debido a que la extracción histórica completa supera los 100 MB, los datos crudos no se versionan en `data/raw/`. Antes de ejecutar, obtené tu API Key gratuita en el portal oficial de la API y cargala en el panel **Secretos** de Google Colab (ícono de llave a la izquierda) con el nombre `INDEC_API_TOKEN`, activando el acceso para el notebook.
+- **Vía Notebook Maestro (Recomendado — 1 clic en Google Colab):** Al abrir el notebook maestro en Colab, el entorno detecta automáticamente la carpeta del proyecto en Google Drive (o crea el directorio de trabajo local en `/content/`), descarga la serie histórica mediante `INDEC_API_TOKEN` y ejecuta de punta a punta el ETL, EDA, modelado, simulación de Montecarlo y exportación de resultados.
+- **Vía Notebooks Modulares (`01` → `02`):** Si se ejecutan los notebooks por separado en un entorno limpio, configurá `INDEC_API_TOKEN` y corré primero el **Notebook 01 (ETL y EDA)** para descargar los datos y generar el archivo intermedio `data/interim/ipc_alimentos_eda_validado.csv` que consume el **Notebook 02 (Modelado y Montecarlo)**.
 ## Supuestos y Limitaciones Metodológicas
 
 Para garantizar la transparencia técnica y orientar la evolución del sistema hacia un entorno productivo, se documentan los siguientes supuestos de diseño:
