@@ -44,7 +44,7 @@ Tras evaluar cuatro arquitecturas (`Ridge Regression`, `Random Forest`, `Gradien
 
 ## 🔮 Proyección Semestral y Simulador Presupuestario (NEA)
 
-La proyección recursiva para el semestre **Noviembre 2026 – Abril 2027** estima una inflación acumulada esperada de **21,09% (Escenario Base P50)**, dentro de una banda del 80% de confianza entre **17,72% (Optimista P10)** y **24,61% (Cobertura P90)**.
+La proyección recursiva para el semestre **Noviembre 2026 – Abril 2027** estima una inflación acumulada esperada de **21,09% (Escenario Base P50)**, dentro de un intervalo percentil simulado P10–P90 entre **17,72% (Optimista P10)** y **24,61% (Cobertura P90)**.
 
 <p align="center">
   <img src="visualizations/05_pronostico_montecarlo_6m_nea.png" alt="Pronóstico a 6 Meses con Simulación de Montecarlo" width="95%">
